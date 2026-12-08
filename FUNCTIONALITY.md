@@ -255,15 +255,15 @@ Deleting an auth user cascades to all of the user's rows.
 Deployed 2026-12-08 to **https://auditpulse-sigma.vercel.app** (Vercel Hobby, project `auditpulse`). Code: https://github.com/Aryank1310/auditpulse. Stripe runs in **test mode** on purpose (portfolio demo; card 4242 4242 4242 4242).
 
 1. ✅ `supabase/migrations/001_lock_down_client_writes.sql` — applied 2026-12-05. Run it on any new Supabase project too (or create the project from the updated `schema.sql`).
-2. ⬜ Supabase → Authentication → URL Configuration (needs a dashboard sign-in):
-   - Set **Site URL** to `https://auditpulse-sigma.vercel.app`.
-   - Add `https://auditpulse-sigma.vercel.app/auth/callback` (and keep `http://localhost:3000/auth/callback` for local dev) to **Redirect URLs**.
+2. ✅ Supabase → Authentication → URL Configuration: **Site URL** `https://auditpulse-sigma.vercel.app`; **Redirect URLs** `https://auditpulse-sigma.vercel.app/**` and `http://localhost:3000/**`. Verified that both callbacks are accepted and other domains are not.
 3. ✅ Stripe webhook `we_1UkQavRGiMp1SYSZ6MQu8qUP` → `https://auditpulse-sigma.vercel.app/api/webhooks/stripe`, test mode, API version `2025-02-24.acacia`, the five events above. Signing secret is in Vercel's `STRIPE_WEBHOOK_SECRET`. Verified with a resent event (accepted) and a forged one (rejected).
 4. ✅ Stripe Billing Portal: default test-mode configuration is active.
 5. ✅ All 12 env vars set in Vercel (production). `CRON_SECRET` is a separate value from local; `NEXT_PUBLIC_APP_URL` is the production URL.
 6. ✅ Fluid compute on, default function timeout 300s, region iad1. Weekly cron registered (`0 9 * * 1`, Mondays 09:00 UTC).
-7. ⬜ (Optional) Connect GitHub in Vercel (Account Settings → Authentication → GitHub), then run `vercel git connect` so every push redeploys. Until then, deploy with `vercel deploy --prod`.
+7. ✅ Vercel is connected to the GitHub repo: every push to `main` deploys to production (verified 2026-12-08).
 8. ⬜ (Optional) Verify a domain in Resend and set `EMAIL_FROM`. Without one, emails only reach your own Resend account address.
+
+**Production smoke test, 2026-12-08** (throwaway account, deleted afterwards): magic-link sign-in → bbc.com audit completed in the background in ~50s (34/100/95/54) → Stripe test checkout → live webhook (`subscription.created` + `updated`) set the account to Pro → billing page shows Pro → PDF export 200 → billing portal session created → account deletion cancelled the Stripe subscription and removed the user, profile, audits and subscription rows.
 
 ---
 
