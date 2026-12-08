@@ -1,3 +1,5 @@
+import { cleanDescription } from "@/lib/pagespeed/parser";
+
 type Issue = {
   category: "performance" | "seo" | "accessibility" | "best_practices" | "html";
   title: string;
@@ -85,7 +87,7 @@ export default function IssueList({ issues }: Props) {
                       </div>
                       {issue.description && (
                         <p className="mt-1 text-xs text-gray-500 leading-relaxed">
-                          {issue.description}
+                          {cleanDescription(issue.description)}
                         </p>
                       )}
                     </div>

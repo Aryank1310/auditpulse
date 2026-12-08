@@ -82,6 +82,20 @@ function scoreToImpact(score: number | null): AuditIssue["impact"] {
   return "low";
 }
 
+/**
+ * Lighthouse descriptions are markdown ending in a "[Learn more…](url)."
+ * link. Drop that link with its trailing period, keep the text of any other
+ * links, and tidy the leftover spacing.
+ */
+export function cleanDescription(md: string): string {
+  return md
+    .replace(/\s*\[Learn[^\]]*\]\([^)]*\)\s*\.?/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\s+\./g, ".")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function extractIssues(
   audits: Record<string, LighthouseAudit>,
   ids: string[],
@@ -101,7 +115,7 @@ function extractIssues(
     issues.push({
       category,
       title: audit.title,
-      description: audit.description.replace(/\[Learn .*?\]\(.*?\)/g, "").trim(),
+      description: cleanDescription(audit.description),
       impact: scoreToImpact(audit.score),
     });
   }

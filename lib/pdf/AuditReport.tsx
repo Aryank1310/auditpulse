@@ -5,6 +5,7 @@ import {
   View,
   StyleSheet,
 } from "@react-pdf/renderer";
+import { cleanDescription } from "@/lib/pagespeed/parser";
 
 type Scores = {
   performance: number | null;
@@ -172,7 +173,7 @@ export default function AuditReportPDF({ url, createdAt, scores, issues }: Props
                         </View>
                       </View>
                       {issue.description ? (
-                        <Text style={s.issueDesc}>{issue.description}</Text>
+                        <Text style={s.issueDesc}>{cleanDescription(issue.description)}</Text>
                       ) : null}
                     </View>
                   </View>
