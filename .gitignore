@@ -36,3 +36,5 @@ next-env.d.ts
 # local-only
 /awesome-design-md-main
 *.tsbuildinfo
+.env*
+!.env.local.example

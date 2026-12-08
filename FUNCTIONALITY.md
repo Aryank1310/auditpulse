@@ -250,20 +250,20 @@ Deleting an auth user cascades to all of the user's rows.
 
 ---
 
-## 10. Pre-deploy checklist
+## 10. Deploy checklist
 
-1. ✅ `supabase/migrations/001_lock_down_client_writes.sql` — applied to the dev project on 2026-12-05. Run it on any new Supabase project too (or create the project from the updated `schema.sql`).
-2. Supabase → Authentication → URL Configuration:
-   - Set **Site URL** to the production URL.
-   - Add `https://<prod-domain>/auth/callback` to **Redirect URLs**.
-3. Stripe → Developers → Webhooks:
-   - Add endpoint `https://<prod-domain>/api/webhooks/stripe` with events `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`, `charge.refunded`.
-   - Use **snapshot** payloads, not thin.
-   - Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-4. Stripe → Billing Portal: enable cancel and payment-method update.
-5. Set all environment variables in Vercel, including a new `CRON_SECRET` and the production `NEXT_PUBLIC_APP_URL`.
-6. In the Vercel project settings, check that **Fluid compute is enabled** (the default for new projects). Background audits rely on its 300s function limit.
-7. (Optional) Verify a domain in Resend and set `EMAIL_FROM`. Without one, emails only reach your own Resend account address.
+Deployed 2026-12-08 to **https://auditpulse-sigma.vercel.app** (Vercel Hobby, project `auditpulse`). Code: https://github.com/Aryank1310/auditpulse. Stripe runs in **test mode** on purpose (portfolio demo; card 4242 4242 4242 4242).
+
+1. ✅ `supabase/migrations/001_lock_down_client_writes.sql` — applied 2026-12-05. Run it on any new Supabase project too (or create the project from the updated `schema.sql`).
+2. ⬜ Supabase → Authentication → URL Configuration (needs a dashboard sign-in):
+   - Set **Site URL** to `https://auditpulse-sigma.vercel.app`.
+   - Add `https://auditpulse-sigma.vercel.app/auth/callback` (and keep `http://localhost:3000/auth/callback` for local dev) to **Redirect URLs**.
+3. ✅ Stripe webhook `we_1UkQavRGiMp1SYSZ6MQu8qUP` → `https://auditpulse-sigma.vercel.app/api/webhooks/stripe`, test mode, API version `2025-02-24.acacia`, the five events above. Signing secret is in Vercel's `STRIPE_WEBHOOK_SECRET`. Verified with a resent event (accepted) and a forged one (rejected).
+4. ✅ Stripe Billing Portal: default test-mode configuration is active.
+5. ✅ All 12 env vars set in Vercel (production). `CRON_SECRET` is a separate value from local; `NEXT_PUBLIC_APP_URL` is the production URL.
+6. ✅ Fluid compute on, default function timeout 300s, region iad1. Weekly cron registered (`0 9 * * 1`, Mondays 09:00 UTC).
+7. ⬜ (Optional) Connect GitHub in Vercel (Account Settings → Authentication → GitHub), then run `vercel git connect` so every push redeploys. Until then, deploy with `vercel deploy --prod`.
+8. ⬜ (Optional) Verify a domain in Resend and set `EMAIL_FROM`. Without one, emails only reach your own Resend account address.
 
 ---
 
